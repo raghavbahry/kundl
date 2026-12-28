@@ -1,0 +1,27 @@
+name: tests
+on: [push, pull_request, workflow_dispatch]
+permissions: { contents: read }
+jobs:
+  maths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+      - run: node tests/sabotage.mjs
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install pyswisseph==2.10.3.2 jplephem==2.24 de421==2008.1 numpy
+      - run: python tools/verify.py 3000 ${{ github.run_number }}
+  browser:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { browser: [chromium, webkit] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:browser
+        env: { BROWSER: '${{ matrix.browser }}' }

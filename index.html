@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Kundl match map</title>
+<meta name="description" content="See the 36-point kundli match for every birth time within five years of any birth date, as a heat map you can drag, with all eight gunas broken out.">
+<meta name="claude:search" content="An app that scores kundli (Ashtakoota guna milan) matches for any birth date. A draggable heat map shows every partner birth time within five years, dates across and hours down, red to dark green. Eight tiles break the 36 points into Nadi, Bhakoot, Gana, Maitri, Yoni, Tara, Vashya and Varna, and each has its own heat map. Like a tide chart or calendar heatmap for horoscope matching.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#111512" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-title" content="Kundl"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<link rel="modulepreload" href="js/core.js"><link rel="modulepreload" href="js/sky.js"><link rel="modulepreload" href="js/time.js"><link rel="modulepreload" href="js/colour.js"><link rel="modulepreload" href="js/map.js"><link rel="modulepreload" href="js/store.js"><link rel="modulepreload" href="js/check.js"><link rel="preload" href="data/moon.json" as="fetch" crossorigin><link rel="preload" href="data/mars.json" as="fetch" crossorigin><link rel="preload" href="data/cities.json" as="fetch" crossorigin>
+</head>
+<body>
+<div id="app">
+<header id="top">
+  <button id="who" class="who" aria-haspopup="dialog"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.5" fill="none" stroke-width="7" class="r1"/><circle cx="20" cy="20" r="15.5" fill="none" stroke-width="7" class="r2" stroke-dasharray="30 200" transform="rotate(-60 20 20)"/><circle cx="20" cy="20" r="5.5" class="m"/></svg><span><b id="whoA">Kundl</b> <small id="whoB">Finding the Moon</small></span><i class="chev" aria-hidden="true"></i></button>
+  <button id="add" class="solid" aria-haspopup="dialog" hidden>Add yours</button>
+  <button id="more" class="round" aria-haspopup="dialog" aria-label="Settings, checks and about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
+</header>
+<main id="main">
+<h1 class="sr">Kundl match map</h1>
+<section id="pick" aria-label="Partner's birth">
+  <label><span id="dL">Born</span><input type="date" id="d"></label>
+  <label><span>India time</span><input type="time" id="t"></label>
+  <label><span>How exact?</span><select id="sure"><option value="0">Exact</option><option value="900">± 15 min</option><option value="3600">± 1 hour</option><option value="86400">Not known</option></select></label>
+</section>
+<section id="sum" aria-label="Score">
+  <button id="tile" aria-pressed="true"><b>–</b> <span>of 36</span></button>
+  <button id="whyBtn" aria-haspopup="dialog"><span><span id="say1">&nbsp;</span><small id="say2">&nbsp;</small></span><i class="chev right" aria-hidden="true"></i></button>
+</section>
+<section id="strip" role="group" aria-label="The eight gunas. Choose one to map it alone."><button data-k="nadi" disabled><span>Nadi</span> <b>–<small>/8</small></b></button><button data-k="bhakoot" disabled><span>Bhakoot</span> <b>–<small>/7</small></b></button><button data-k="gana" disabled><span>Gana</span> <b>–<small>/6</small></b></button><button data-k="maitri" disabled><span>Maitri</span> <b>–<small>/5</small></b></button><button data-k="yoni" disabled><span>Yoni</span> <b>–<small>/4</small></b></button><button data-k="tara" disabled><span>Tara</span> <b>–<small>/3</small></b></button><button data-k="vashya" disabled><span>Vashya</span> <b>–<small>/2</small></b></button><button data-k="varna" disabled><span>Varna</span> <b>–<small>/1</small></b></button></section>
+<section id="stage" aria-label="Heat map">
+  <canvas aria-hidden="true"></canvas>
+  <div class="pan" tabindex="0" role="application" aria-label="Match map. Left and right arrows move one day, up and down move 15 minutes, plus and minus zoom, N and P jump to the next and previous best window."><div></div></div>
+  <button class="hand" role="slider" aria-label="Birth time" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="720"><span></span></button>
+  <div class="tip" hidden></div><button id="none" hidden></button>
+</section>
+<section id="key" aria-label="Colour key"><div id="cuts" role="group" aria-label="Show only scores at or above"></div><div id="zoom"><button id="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div></section>
+<nav id="nav" aria-label="Move through the years"><button id="prev" class="round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><div id="ruler" role="slider" tabindex="0" aria-label="Year"><div id="years"></div><i id="youAt" hidden></i><i id="thumb"></i></div><button id="next" class="round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></nav>
+</main>
+</div>
+<aside id="side" aria-label="Score breakdown"><div id="detail"></div></aside>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="toast" role="status" hidden><span></span><button hidden></button></div>
+
+<dialog id="whyD" class="sheet" aria-labelledby="wT"><div class="grab"><h2 id="wT" tabindex="-1" autofocus>Why this score</h2><button class="x" aria-label="Close"></button></div><div class="body"></div></dialog>
+
+<dialog id="peopleD" class="sheet" aria-labelledby="pT"><div class="grab"><h2 id="pT" tabindex="-1" autofocus>Whose chart?</h2><button class="x" aria-label="Close"></button></div><div class="body">
+  <p class="soft">The map shows partners born up to five years either side of this person.</p>
+  <ul id="people"></ul><button id="newP" class="solid wide">Add a birth</button>
+</div></dialog>
+
+<dialog id="editD" class="sheet" aria-labelledby="eT"><div class="grab"><h2 id="eT" tabindex="-1" autofocus>Add a birth</h2><button class="x" aria-label="Close"></button></div><form class="body" id="form" novalidate>
+  
+  <div class="seg" role="radiogroup" aria-label="This person is the"><label><input type="radio" name="role" value="groom" id="rG" checked><span>Groom</span></label><label><input type="radio" name="role" value="bride" id="rB"><span>Bride</span></label></div>
+  <div class="row"><label>Birth date<input type="date" id="eD" required aria-describedby="eN"></label><label>Birth time<input type="time" id="eM" required aria-describedby="eN"></label></div>
+  <label>Birthplace<select id="eC"></select></label>
+  <label><span>Name <span class="soft">(optional)</span></span><input type="text" id="eL" maxlength="40" autocomplete="off" placeholder="Me, sister, a friend"></label>
+  <p id="eN" class="note" role="status"></p>
+  <button class="solid wide" type="submit">Show the map</button><button class="plain wide" type="button" id="del" hidden>Delete this birth</button>
+  <p class="soft small">Saved on this device only. Nothing is sent anywhere.</p>
+</form></dialog>
+
+<dialog id="moreD" class="sheet" aria-labelledby="mT"><div class="grab"><h2 id="mT" tabindex="-1" autofocus>Settings</h2><button class="x" aria-label="Close"></button></div><div class="body">
+  
+  <label class="tog"><span>Colour-blind colours<small>Blue for high scores in place of green</small></span><input type="checkbox" id="cb" role="switch"></label>
+  <label class="tog"><span>Add back waived points<small>Many astrologers waive a Bhakoot or Nadi zero in set cases</small></span><input type="checkbox" id="adj" role="switch"></label>
+  <h2>Partner born outside India?</h2><p class="soft">The map runs on India time. Enter the birth as it was on the clock there, and it moves to the right spot.</p>
+  <form id="abroad" novalidate><label>Birthplace<select id="aC"></select></label><div class="row"><label>Local date<input type="date" id="aD"></label><label>Local time<input type="time" id="aM"></label></div><p id="aN" class="note" role="status"></p><button class="line wide" type="submit">Find it on the map</button></form>
+  <h2>Checks on this device</h2><p class="soft">The app tests itself every time you open it or change the birth. If a check fails, it stops showing scores.</p><ul id="checks"></ul>
+  <h2>About</h2>
+  <p>Kundl scores the 36-point Ashtakoota match, also called guna milan. Eight gunas are compared from where the Moon was at each birth. It uses the Lahiri ayanamsa, and the bands follow Jyotirnibandha: excellent from 31, good from 21, moderate from 17, low below that.</p>
+  <p>Points tables differ a little between astrologers. The varna names here label Moon signs, not anyone's caste.</p>
+  <p>It is a rule-based tally of two Moon positions. It cannot tell you whether two people will be happy together.</p>
+  <p id="install" class="note">To keep it on your phone and use it offline, open the browser's Share menu and choose Add to Home Screen. On an iPhone this also stops Safari from clearing your saved births after a week without a visit.</p>
+  <p class="soft small">Sources, code and test results: <a href="https://github.com/raghavbahry/kundl">github.com/raghavbahry/kundl</a></p>
+</div></dialog>
+<div id="stop" hidden role="alert"><div><h2>Kundl has stopped</h2><p id="stopWhy"></p><button class="solid" id="reload">Reload</button></div></div>
+<noscript><p style="padding:24px">Kundl needs JavaScript to work out the scores.</p></noscript>
+<script type="module" src="js/app.js"></script>
+<script src="js/guard.js"></script>
+</body>
+</html>
