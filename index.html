@@ -12,7 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/anek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
-<link rel="modulepreload" href="js/core.js"><link rel="modulepreload" href="js/sky.js"><link rel="modulepreload" href="js/time.js"><link rel="modulepreload" href="js/colour.js"><link rel="modulepreload" href="js/map.js"><link rel="modulepreload" href="js/store.js"><link rel="modulepreload" href="js/check.js"><link rel="preload" href="data/moon.json" as="fetch" crossorigin><link rel="preload" href="data/mars.json" as="fetch" crossorigin><link rel="preload" href="data/cities.json" as="fetch" crossorigin>
+<!-- No modulepreload: after an update, Safari would run the old copies once. -->
+<link rel="preload" href="data/moon.json" as="fetch" crossorigin><link rel="preload" href="data/mars.json" as="fetch" crossorigin><link rel="preload" href="data/cities.json" as="fetch" crossorigin>
 </head>
 <body>
 <div id="app">

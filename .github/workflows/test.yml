@@ -5,8 +5,8 @@ jobs:
   maths:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm test
       - run: node tests/sabotage.mjs
@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy: { fail-fast: false, matrix: { browser: [chromium, webkit] } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps ${{ matrix.browser }}
